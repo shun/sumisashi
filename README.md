@@ -3,8 +3,8 @@
 ![Sumisashi — スクリーンショット注釈ツール](docs/images/sumisashi-eyecatch.png)
 
 Sumisashi（墨さし）は、スクリーンショットへ素早く注釈を加える
-macOS向けメニューバーアプリです。画像を貼り付け、囲みや矢印、文字を
-加えて、そのままPNGとしてコピーまたは保存できます。
+Windows、macOS、Linux向けデスクトップアプリです。画像を貼り付け、囲みや
+矢印、文字を加えて、そのままPNGとしてコピーまたは保存できます。
 
 名前は、線を引き、記号や文字を書くために大工が使う竹製の道具
 「墨さし」に由来します。
@@ -14,21 +14,23 @@ macOS向けメニューバーアプリです。画像を貼り付け、囲みや
 Sumisashiは、スクリーンショットへ注釈を加えて共有するまでの操作を
 デスクトップ上で完結させます。
 
-- `Command + V`でクリップボードの画像を貼り付け
+- `Command + V`または`Ctrl + V`でクリップボードの画像を貼り付け
 - 矩形、矢印、フリーハンド、文字などの注釈
 - Retinaスクリーンショットの表示サイズと書き出し解像度を維持
 - PNGをクリップボードへコピー、または任意の場所へ保存
 - 編集中のシーンを自動保存
 - フォントと日本語辞書を同梱し、オフラインで動作
-- メニューバーに常駐し、必要なときだけウィンドウを表示
+- タスクトレイまたはメニューバーに常駐し、必要なときだけウィンドウを表示
 
 ## 使い方
 
 Sumisashiでスクリーンショットへ注釈を加える手順は次のとおりです。
 
-1. macOSのスクリーンショット機能などで画像をクリップボードへコピーします。
-2. メニューバーのSumisashiアイコンを選択してウィンドウを表示します。
-3. `Command + V`を押して画像を貼り付けます。
+1. OSのスクリーンショット機能などで画像をクリップボードへコピーします。
+2. タスクトレイまたはメニューバーのSumisashiアイコンを選択してウィンドウを
+   表示します。
+3. macOSでは`Command + V`、WindowsとLinuxでは`Ctrl + V`を押して画像を
+   貼り付けます。
 4. 矩形、矢印、文字などを使って注釈を加えます。
 5. **PNGをコピー**または**PNG保存**を選択します。
 
@@ -46,7 +48,7 @@ Sumisashiでスクリーンショットへ注釈を加える手順は次のと�
 
 ## 開発
 
-開発には、Node.js 24以降、Rust、およびTauriのmacOS向けビルド環境が
+開発には、Node.js 24以降、Rust、および対象OS向けのTauriビルド環境が
 必要です。
 
 依存関係をインストールします。
@@ -67,17 +69,57 @@ npm run dev
 npm run check
 ```
 
-macOSアプリをビルドします。
+### ローカルビルド
+
+配布ファイルは対象OS上でビルドします。OSごとの形式は
+`tauri.*.conf.json`で定義しています。
+
+macOSで現在のCPU向けアプリとDMGをビルドします。
 
 ```bash
+APPLE_SIGNING_IDENTITY=- npm run build
+```
+
+Intel MacとApple Silicon Macの両方で動くUniversalアプリが必要な場合は、
+両方のRust targetを追加してビルドします。
+
+```bash
+rustup target add aarch64-apple-darwin x86_64-apple-darwin
+APPLE_SIGNING_IDENTITY=- npm run tauri build -- --target universal-apple-darwin
+```
+
+WindowsではNSISインストーラーをビルドします。
+
+```powershell
 npm run build
 ```
 
-生成されたアプリは
-`src-tauri/target/release/bundle/macos/Sumisashi.app`に配置されます。
+UbuntuまたはDebianでは、Tauriのシステム依存関係をインストールしてから
+AppImageとDebianパッケージをビルドします。
+
+```bash
+sudo apt-get update
+sudo apt-get install -y \
+  libwebkit2gtk-4.1-dev \
+  libappindicator3-dev \
+  librsvg2-dev \
+  patchelf \
+  xdg-utils
+npm run build
+```
+
+生成された配布ファイルは次のディレクトリに配置されます。
+
+- macOS（現在のCPU）: `src-tauri/target/release/bundle/dmg/`
+- macOS（Universal）:
+  `src-tauri/target/universal-apple-darwin/release/bundle/dmg/`
+- Windows: `src-tauri/target/release/bundle/nsis/`
+- Linux: `src-tauri/target/release/bundle/appimage/`と
+  `src-tauri/target/release/bundle/deb/`
 
 ## 技術構成
 
 Sumisashiは、Tauri 2、React 18、TypeScript、Excalidrawで構成されています。
-Rust側がメニューバー、ウィンドウ、クリップボード、ファイル保存を担当し、
-React側が編集画面、シーン管理、PNG書き出しを担当します。
+Rust側がタスクトレイまたはメニューバー、ウィンドウ、クリップボード、
+ファイル保存を担当し、React側が編集画面、シーン管理、PNG書き出しを担当
+します。

@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 const workspaceRoot = resolve(import.meta.dirname, "../..");
 
-describe("native macOS window chrome", () => {
+describe("native window chrome", () => {
   it("uses native decorations without a custom dragging capability", () => {
     const config = JSON.parse(
       readFileSync(resolve(workspaceRoot, "src-tauri/tauri.conf.json"), "utf8"),

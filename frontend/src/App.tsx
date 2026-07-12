@@ -51,6 +51,7 @@ import {
   persistScene,
   persistSourcePixelRatios,
 } from "./persistence";
+import { isPasteShortcut } from "./paste_shortcut";
 import { SceneExportState } from "./scene_export_state";
 import { exportScaleForPixelRatio, inferSourcePixelRatio } from "./retina";
 
@@ -253,7 +254,7 @@ export function App() {
   }, [api]);
 
   const handlePasteShortcut = useCallback((event: globalThis.KeyboardEvent) => {
-    if (!(event.metaKey && event.key.toLowerCase() === "v")) return;
+    if (!isPasteShortcut(event)) return;
 
     event.preventDefault();
     event.stopPropagation();
