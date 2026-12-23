@@ -1,5 +1,5 @@
-import type { FileId } from "@excalidraw/excalidraw/types/element/types";
-import type { BinaryFileData, DataURL } from "@excalidraw/excalidraw/types/types";
+import type { FileId } from "@excalidraw/excalidraw/element/types";
+import type { BinaryFileData, DataURL } from "@excalidraw/excalidraw/types";
 
 import type { ClipboardPixels } from "../clipboard/tauri_clipboard";
 import { placeImageAtViewportCenter } from "../retina";
