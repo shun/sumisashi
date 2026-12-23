@@ -33,11 +33,6 @@ button {
   cursor: pointer;
 }
 
-button:hover:not(:disabled) {
-  background: #f5f3ff;
-  border-color: #b9b2e8;
-}
-
 button:focus-visible {
   outline: 3px solid rgb(105 101 219 / 30%);
   outline-offset: 2px;
@@ -52,6 +47,11 @@ button.primary {
   color: #ffffff;
   border-color: #6965db;
   background: #6965db;
+}
+
+button:hover:not(:disabled) {
+  background: #f5f3ff;
+  border-color: #b9b2e8;
 }
 
 button.primary:hover:not(:disabled) {

@@ -11,6 +11,11 @@
     "forceConsistentCasingInFileNames": true,
     "module": "ESNext",
     "moduleResolution": "Bundler",
+    "paths": {
+      "@excalidraw/math": ["./node_modules/@excalidraw/excalidraw/dist/types/math"],
+      "@excalidraw/utils": ["./node_modules/@excalidraw/excalidraw/dist/types/utils"],
+      "@excalidraw/utils/*": ["./node_modules/@excalidraw/excalidraw/dist/types/utils/*"]
+    },
     "resolveJsonModule": true,
     "isolatedModules": true,
     "noEmit": true,

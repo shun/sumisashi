@@ -1,10 +1,10 @@
 import { loadFromBlob, serializeAsJSON } from "@excalidraw/excalidraw";
-import type { ExcalidrawElement } from "@excalidraw/excalidraw/types/element/types";
+import type { ExcalidrawElement } from "@excalidraw/excalidraw/element/types";
 import type {
   AppState,
   BinaryFiles,
   ExcalidrawInitialDataState,
-} from "@excalidraw/excalidraw/types/types";
+} from "@excalidraw/excalidraw/types";
 
 const STORAGE_KEY = "sumisashi.scene.v1";
 const EXPORTED_FINGERPRINT_KEY = "sumisashi.exported-fingerprint.v1";

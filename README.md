@@ -48,13 +48,14 @@ Sumisashiでスクリーンショットへ注釈を加える手順は次のと�
 
 ## 開発
 
-開発には、Node.js 24以降、Rust、および対象OS向けのTauriビルド環境が
-必要です。
+開発には、Node.js 24以降、npm 11.17.0以降、Rust 1.94以降、および対象OS向けの
+Tauriビルド環境が必要です。Node.js 24に付属するnpmが古い場合があるため、
+`npm --version`で確認してください。
 
-依存関係をインストールします。
+ロックファイルに従って依存関係をインストールします。
 
 ```bash
-npm install
+npm ci
 ```
 
 開発版を起動します。
@@ -67,6 +68,26 @@ npm run dev
 
 ```bash
 npm run check
+```
+
+### 依存関係の更新
+
+`.npmrc`ではインストール時のスクリプトとGit・URL指定の依存を無効にし、
+新規に解決するバージョンは原則として公開から3日以上経ったものに限ります。
+これらの設定と配布元のURLパス検証に対応したnpmを使うため、`devEngines`で
+インストール前にnpmのバージョンを確認します。
+更新時は`package-lock.json`と`src-tauri/Cargo.lock`の差分で配布元や
+チェックサムを確認し、Rust側も公開日時を確認してください。
+
+`package.json`の`overrides`は、Excalidraw 0.18.1が参照するRadix UIを
+React 19対応版にし、間接依存のnanoid、lodash-es、KaTeXを脆弱性の
+修正版に固定しています。Excalidrawの更新時に各指定の要否を再確認します。
+
+```bash
+npm audit
+npm audit signatures
+npm run check
+cargo test --locked --manifest-path src-tauri/Cargo.toml
 ```
 
 ### ローカルビルド
@@ -101,7 +122,7 @@ AppImageとDebianパッケージをビルドします。
 sudo apt-get update
 sudo apt-get install -y \
   libwebkit2gtk-4.1-dev \
-  libappindicator3-dev \
+  libayatana-appindicator3-dev \
   librsvg2-dev \
   patchelf \
   xdg-utils
@@ -119,7 +140,7 @@ npm run build
 
 ## 技術構成
 
-Sumisashiは、Tauri 2、React 18、TypeScript、Excalidrawで構成されています。
+Sumisashiは、Tauri 2、React 19、TypeScript、Excalidrawで構成されています。
 Rust側がタスクトレイまたはメニューバー、ウィンドウ、クリップボード、
 ファイル保存を担当し、React側が編集画面、シーン管理、PNG書き出しを担当
 します。

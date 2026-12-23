@@ -78,8 +78,7 @@ fn configure_tray(app: &tauri::App) -> tauri::Result<()> {
     let icon = Image::from_bytes(include_bytes!("../../assets/tray-dark.png"))?;
 
     TrayIconBuilder::with_id("sumisashi-tray")
-        .icon(icon)
-        .icon_as_template(true)
+        .icon_templated(icon)
         .tooltip("Sumisashi")
         .menu(&menu)
         .show_menu_on_left_click(false)
@@ -127,11 +126,14 @@ pub fn run() {
         .build(tauri::generate_context!())
         .expect("Tauriアプリケーションを構築できませんでした");
 
+    #[cfg(target_os = "macos")]
     app.run(|app, event| {
         if let tauri::RunEvent::Reopen { .. } = event {
             let _ = show_main_window(app);
         }
     });
+    #[cfg(not(target_os = "macos"))]
+    app.run(|_, _| {});
 }
 
 #[cfg(test)]
