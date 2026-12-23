@@ -21,8 +21,13 @@ export function validateClipboardPixels(image: ClipboardPixels): void {
   }
 }
 
-export async function readClipboardPixels(): Promise<ClipboardPixels> {
-  const image = await readImage();
+export async function readClipboardPixels(
+  { allowMissing = false } = {},
+): Promise<ClipboardPixels | null> {
+  const image = allowMissing
+    ? await readImage().catch(() => null)
+    : await readImage();
+  if (!image) return null;
   try {
     const [size, rgba] = await Promise.all([image.size(), image.rgba()]);
     const pixels = { ...size, rgba };

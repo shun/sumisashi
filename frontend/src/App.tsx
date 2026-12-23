@@ -24,8 +24,8 @@ import {
   activateAnnotationRectangle,
   ImageInsertionTracker,
 } from "./annotation_tool";
+import { readPastedImage } from "./clipboard/image_paste";
 import {
-  readClipboardPixels,
   rgbaToPngDataUrl,
   writePngBlob,
 } from "./clipboard/tauri_clipboard";
@@ -51,7 +51,6 @@ import {
   persistScene,
   persistSourcePixelRatios,
 } from "./persistence";
-import { isPasteShortcut } from "./paste_shortcut";
 import { SceneExportState } from "./scene_export_state";
 import { exportScaleForPixelRatio, inferSourcePixelRatio } from "./retina";
 
@@ -230,9 +229,11 @@ export function App() {
     });
   }, [api, createPngBlob, run]);
 
-  const pasteImage = useCallback(async () => {
+  const pasteImage = useCallback(async (event: ClipboardEvent) => {
     if (!api) return;
-    const pixels = await readClipboardPixels();
+    const pixels = await readPastedImage(event);
+    if (!pixels) return;
+
     const sourcePixelRatio = inferSourcePixelRatio(
       pixels,
       await getMonitorPixelSizes(),
@@ -253,21 +254,17 @@ export function App() {
     );
   }, [api]);
 
-  const handlePasteShortcut = useCallback((event: globalThis.KeyboardEvent) => {
-    if (!isPasteShortcut(event)) return;
-
-    event.preventDefault();
-    event.stopPropagation();
-    void pasteImage().catch((error: unknown) => {
-      console.error(error);
-      setStatus(error instanceof Error ? error.message : "画像を貼り付けられませんでした");
-    });
-  }, [pasteImage]);
-
   useEffect(() => {
-    globalThis.addEventListener("keydown", handlePasteShortcut, true);
-    return () => globalThis.removeEventListener("keydown", handlePasteShortcut, true);
-  }, [handlePasteShortcut]);
+    const handlePaste = (event: ClipboardEvent) => {
+      void pasteImage(event).catch((error: unknown) => {
+        console.error(error);
+        setStatus(error instanceof Error ? error.message : "画像を貼り付けられませんでした");
+      });
+    };
+
+    globalThis.addEventListener("paste", handlePaste, true);
+    return () => globalThis.removeEventListener("paste", handlePaste, true);
+  }, [pasteImage]);
 
   const closeWindow = useCallback(() => {
     if (!api) return;
@@ -333,6 +330,7 @@ export function App() {
         aria-label="Sumisashi エディター"
       >
         <Excalidraw
+          autoFocus
           excalidrawAPI={setApi}
           initialData={initialData}
           langCode="ja-JP"
